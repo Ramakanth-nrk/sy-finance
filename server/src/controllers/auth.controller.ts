@@ -83,6 +83,7 @@ async function issueSession(
   })
 
   setAuthCookies(res, accessToken, rawRefreshToken, csrfToken)
+  return csrfToken
 }
 
 export async function requestCustomerOtp(req: Request, res: Response, next: NextFunction) {
@@ -248,7 +249,7 @@ export async function verifyCustomerOtp(req: Request, res: Response, next: NextF
       return customer
     })
 
-    await issueSession(res, req, user.id, user.role)
+    const csrfToken = await issueSession(res, req, user.id, user.role)
     clearStagingOtpForTesting(mobile)
 
     await prisma.auditLog.create({
@@ -265,6 +266,7 @@ export async function verifyCustomerOtp(req: Request, res: Response, next: NextF
     res.status(200).json({
       success: true,
       message: 'Authentication successful',
+      csrfToken,
       user: sanitizeUser(user),
     })
   } catch (err) {
@@ -318,7 +320,7 @@ export async function staffLogin(req: Request, res: Response, next: NextFunction
       throw new AppError('Invalid email or password', 401)
     }
 
-    await issueSession(res, req, user.id, user.role)
+    const csrfToken = await issueSession(res, req, user.id, user.role)
 
     await prisma.auditLog.create({
       data: {
@@ -334,6 +336,7 @@ export async function staffLogin(req: Request, res: Response, next: NextFunction
     res.status(200).json({
       success: true,
       message: 'Staff login successful',
+      csrfToken,
       user: sanitizeUser(user),
     })
   } catch (err) {
@@ -418,6 +421,7 @@ export async function refreshSession(req: Request, res: Response, next: NextFunc
     res.status(200).json({
       success: true,
       message: 'Session refreshed',
+      csrfToken: newCsrfToken,
       user: sanitizeUser(storedToken.user),
     })
   } catch (err) {

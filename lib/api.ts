@@ -11,6 +11,9 @@ export function resolveBackendAssetUrl(assetPath?: string | null): string | null
   return `${API_ORIGIN}${assetPath.startsWith('/') ? assetPath : `/${assetPath}`}`
 }
 
+const CSRF_STORAGE_KEY = 'sy_csrf_token_cache'
+let inMemoryCsrfToken: string | null = null
+
 function getCookieValue(name: string): string | null {
   if (typeof document === 'undefined') return null
   const prefix = `${name}=`
@@ -22,6 +25,35 @@ function getCookieValue(name: string): string | null {
     }
   }
   return null
+}
+
+function getCsrfToken(): string | null {
+  const fromCookie = getCookieValue('sy_csrf_token')
+  if (fromCookie) return fromCookie
+  if (inMemoryCsrfToken) return inMemoryCsrfToken
+  if (typeof window !== 'undefined') {
+    try {
+      return window.sessionStorage.getItem(CSRF_STORAGE_KEY)
+    } catch {
+      return null
+    }
+  }
+  return null
+}
+
+function setCachedCsrfToken(token: string | null) {
+  inMemoryCsrfToken = token
+  if (typeof window !== 'undefined') {
+    try {
+      if (token) {
+        window.sessionStorage.setItem(CSRF_STORAGE_KEY, token)
+      } else {
+        window.sessionStorage.removeItem(CSRF_STORAGE_KEY)
+      }
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
+  }
 }
 
 export interface ApiSuccessResponse<T> {
@@ -71,13 +103,21 @@ async function tryRefreshAccessToken(): Promise<boolean> {
 
   refreshInFlight = (async () => {
     try {
-      const csrfToken = getCookieValue('sy_csrf_token')
+      const csrfToken = getCsrfToken()
       const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
         method: 'POST',
         credentials: 'include',
         headers: csrfToken ? { 'X-CSRF-Token': csrfToken } : {},
       })
-      return res.ok
+      if (!res.ok) {
+        setCachedCsrfToken(null)
+        return false
+      }
+      const data = (await res.json().catch(() => null)) as { csrfToken?: string } | null
+      if (data?.csrfToken) {
+        setCachedCsrfToken(data.csrfToken)
+      }
+      return true
     } catch {
       return false
     } finally {
@@ -97,19 +137,27 @@ export async function apiRequest<T>(
   const normalizedPath = path.startsWith('/') ? path : `/${path}`
   const url = `${API_BASE_URL}${normalizedPath}`
   const upperMethod = method.toUpperCase()
-  const csrfToken = !SAFE_METHODS.has(upperMethod) ? getCookieValue('sy_csrf_token') : null
+  const csrfToken = !SAFE_METHODS.has(upperMethod) ? getCsrfToken() : null
 
-  const response = await fetch(url, {
-    ...rest,
-    method: upperMethod,
-    credentials: 'include',
-    headers: {
-      ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-      ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {}),
-      ...headers,
-    },
-    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-  })
+  let response: Response
+  try {
+    response = await fetch(url, {
+      ...rest,
+      method: upperMethod,
+      credentials: 'include',
+      headers: {
+        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {}),
+        ...headers,
+      },
+      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+    })
+  } catch {
+    throw new ApiClientError(
+      'Unable to connect to the server. Please check your internet connection or try again in a moment.',
+      0,
+    )
+  }
 
   if (
     response.status === 401 &&
@@ -123,7 +171,7 @@ export async function apiRequest<T>(
   }
 
   const payload = (await response.json().catch(() => null)) as
-    | (Record<string, unknown> & { message?: string; details?: unknown })
+    | (Record<string, unknown> & { message?: string; details?: unknown; csrfToken?: string })
     | null
 
   if (!response.ok) {
@@ -132,6 +180,13 @@ export async function apiRequest<T>(
       response.status,
       payload?.details,
     )
+  }
+
+  if (payload && typeof payload.csrfToken === 'string' && payload.csrfToken) {
+    setCachedCsrfToken(payload.csrfToken)
+  }
+  if (normalizedPath === '/auth/logout') {
+    setCachedCsrfToken(null)
   }
 
   return payload as T

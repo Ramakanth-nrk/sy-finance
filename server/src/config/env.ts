@@ -49,10 +49,35 @@ if (!parsed.success) {
 
 const data = parsed.data
 
+function normalizeOrigin(origin: string): string {
+  return origin.trim().replace(/\/+$/, '')
+}
+
+function buildAllowedOrigins(): string[] {
+  const raw = [data.CORS_ORIGIN, data.FRONTEND_URL]
+    .filter(Boolean)
+    .flatMap((v) => String(v).split(','))
+    .map(normalizeOrigin)
+    .filter(Boolean)
+
+  if (data.NODE_ENV === 'production') {
+    raw.push('https://sy-finance-self.vercel.app')
+  }
+
+  if (raw.length === 0) {
+    raw.push('http://localhost:3000')
+  }
+
+  return Array.from(new Set(raw))
+}
+
+const allowedOrigins = buildAllowedOrigins()
+
 export const env = {
   ...data,
   APP_ENV:
     data.APP_ENV ??
     (data.NODE_ENV === 'production' ? 'production' : 'development'),
-  CORS_ORIGIN: data.CORS_ORIGIN ?? data.FRONTEND_URL ?? 'http://localhost:3000',
+  CORS_ORIGIN: allowedOrigins[0],
+  ALLOWED_ORIGINS: allowedOrigins,
 }

@@ -13,7 +13,24 @@ function decodeJwtRole(token: string): string | null {
   }
 }
 
+function isCrossOriginApi(request: NextRequest): boolean {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL
+  if (!apiUrl) return false
+  try {
+    const apiHost = new URL(apiUrl).hostname
+    return apiHost !== request.nextUrl.hostname
+  } catch {
+    return false
+  }
+}
+
 export function middleware(request: NextRequest) {
+  // When frontend (Vercel) and backend (Render) are on different domains,
+  // auth cookies live on the backend domain; client portal layouts verify via /auth/me.
+  if (isCrossOriginApi(request)) {
+    return NextResponse.next()
+  }
+
   const { pathname } = request.nextUrl
   const accessToken = request.cookies.get('sy_access_token')?.value
   const csrfToken = request.cookies.get('sy_csrf_token')?.value

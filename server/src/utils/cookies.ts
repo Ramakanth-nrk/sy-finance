@@ -8,6 +8,17 @@ export const COOKIE_NAMES = {
 } as const
 
 const isProd = env.NODE_ENV === 'production'
+const cookieSameSite: 'none' | 'lax' = isProd ? 'none' : 'lax'
+
+export function getCookieConfig() {
+  return {
+    isProd,
+    sameSite: cookieSameSite,
+    secure: isProd,
+    accessPath: '/',
+    refreshPath: `${env.API_PREFIX}/auth`,
+  }
+}
 
 export function setAuthCookies(
   res: Response,
@@ -17,7 +28,7 @@ export function setAuthCookies(
 ) {
   res.cookie(COOKIE_NAMES.accessToken, accessToken, {
     httpOnly: true,
-    sameSite: 'lax',
+    sameSite: cookieSameSite,
     secure: isProd,
     path: '/',
     maxAge: 15 * 60 * 1000,
@@ -25,7 +36,7 @@ export function setAuthCookies(
 
   res.cookie(COOKIE_NAMES.refreshToken, refreshToken, {
     httpOnly: true,
-    sameSite: 'lax',
+    sameSite: cookieSameSite,
     secure: isProd,
     path: `${env.API_PREFIX}/auth`,
     maxAge: env.REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60 * 1000,
@@ -33,7 +44,7 @@ export function setAuthCookies(
 
   res.cookie(COOKIE_NAMES.csrfToken, csrfToken, {
     httpOnly: false,
-    sameSite: 'lax',
+    sameSite: cookieSameSite,
     secure: isProd,
     path: '/',
     maxAge: env.REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60 * 1000,
@@ -43,19 +54,19 @@ export function setAuthCookies(
 export function clearAuthCookies(res: Response) {
   res.clearCookie(COOKIE_NAMES.accessToken, {
     httpOnly: true,
-    sameSite: 'lax',
+    sameSite: cookieSameSite,
     secure: isProd,
     path: '/',
   })
   res.clearCookie(COOKIE_NAMES.refreshToken, {
     httpOnly: true,
-    sameSite: 'lax',
+    sameSite: cookieSameSite,
     secure: isProd,
     path: `${env.API_PREFIX}/auth`,
   })
   res.clearCookie(COOKIE_NAMES.csrfToken, {
     httpOnly: false,
-    sameSite: 'lax',
+    sameSite: cookieSameSite,
     secure: isProd,
     path: '/',
   })

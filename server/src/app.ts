@@ -14,11 +14,27 @@ const app = express()
 
 app.set('trust proxy', 1)
 
+const allowedOriginSet = new Set(env.ALLOWED_ORIGINS)
+
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }))
 app.use(
   cors({
-    origin: env.CORS_ORIGIN,
+    origin(requestOrigin, callback) {
+      if (!requestOrigin) {
+        callback(null, true)
+        return
+      }
+      const normalized = requestOrigin.trim().replace(/\/+$/, '')
+      if (allowedOriginSet.has(normalized)) {
+        callback(null, true)
+        return
+      }
+      callback(new Error(`CORS origin not allowed: ${normalized}`))
+    },
     credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token'],
+    optionsSuccessStatus: 204,
   }),
 )
 
