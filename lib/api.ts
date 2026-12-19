@@ -301,6 +301,8 @@ export function requestCustomerOtp(mobile: string) {
     success: boolean
     message: string
     expiresInMinutes: number
+    otpDeliveryMode?: 'provider' | 'test'
+    testOtp?: string
     developmentOtp?: string
   }>('/auth/customer/otp/request', { method: 'POST', body: { mobile } })
 }

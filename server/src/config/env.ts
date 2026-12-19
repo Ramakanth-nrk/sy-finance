@@ -37,6 +37,13 @@ const envSchema = z.object({
   OTP_EXPIRY_MINUTES: z.coerce.number().int().positive().default(5),
   OTP_RESEND_COOLDOWN_SECONDS: z.coerce.number().int().positive().default(60),
   OTP_MAX_ATTEMPTS: z.coerce.number().int().positive().default(5),
+  OTP_DELIVERY_MODE: z.enum(['provider', 'test']).default('provider'),
+  OTP_TEST_PHONE_NUMBERS: z.string().optional(),
+  OTP_TEST_CODE: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, 'OTP_TEST_CODE must be a 6-digit code')
+    .default('123456'),
   STAGING_OTP_TEST_KEY: z.string().min(16).optional(),
 })
 
@@ -73,6 +80,18 @@ function buildAllowedOrigins(): string[] {
 
 const allowedOrigins = buildAllowedOrigins()
 
+function parseTestPhoneAllowlist(raw?: string): string[] {
+  if (!raw) return []
+  return Array.from(
+    new Set(
+      raw
+        .split(',')
+        .map((n) => n.replace(/\D/g, ''))
+        .filter((n) => n.length >= 10 && n.length <= 15),
+    ),
+  )
+}
+
 export const env = {
   ...data,
   APP_ENV:
@@ -80,4 +99,5 @@ export const env = {
     (data.NODE_ENV === 'production' ? 'production' : 'development'),
   CORS_ORIGIN: allowedOrigins[0],
   ALLOWED_ORIGINS: allowedOrigins,
+  OTP_TEST_ALLOWLIST: parseTestPhoneAllowlist(data.OTP_TEST_PHONE_NUMBERS),
 }

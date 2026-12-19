@@ -24,6 +24,7 @@ export default function CustomerAuthForm({ mode }: CustomerAuthFormProps) {
   const [consent, setConsent] = useState(false)
   const [otp, setOtp] = useState('')
   const [developmentOtp, setDevelopmentOtp] = useState('')
+  const [testOtp, setTestOtp] = useState('')
   const [copiedOtp, setCopiedOtp] = useState(false)
 
   const [cooldown, setCooldown] = useState(0)
@@ -70,10 +71,13 @@ export default function CustomerAuthForm({ mode }: CustomerAuthFormProps) {
       const res = await requestCustomerOtp(cleaned)
       setStep('otp')
       setCooldown(60)
+      setTestOtp(res.otpDeliveryMode === 'test' && res.testOtp ? res.testOtp : '')
       setDevelopmentOtp(res.developmentOtp ?? '')
       setCopiedOtp(false)
       setStatusMessage(
-        `${res.message}. Enter the 6-digit verification code (valid for ${res.expiresInMinutes} minutes).`,
+        res.otpDeliveryMode === 'test'
+          ? `Test OTP active (SMS delivery is disabled). Enter the 6-digit verification code (valid for ${res.expiresInMinutes} minutes).`
+          : `${res.message}. Enter the 6-digit verification code (valid for ${res.expiresInMinutes} minutes).`,
       )
     } catch (err) {
       if (err instanceof ApiClientError) {
@@ -276,6 +280,7 @@ export default function CustomerAuthForm({ mode }: CustomerAuthFormProps) {
                 setStep('details')
                 setOtp('')
                 setDevelopmentOtp('')
+                setTestOtp('')
                 setCopiedOtp(false)
                 setError('')
                 setStatusMessage('')
@@ -286,20 +291,20 @@ export default function CustomerAuthForm({ mode }: CustomerAuthFormProps) {
             </button>
           </div>
 
-          {developmentOtp && (
+          {(testOtp || developmentOtp) && (
             <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 flex items-center justify-between gap-3">
               <div>
                 <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-amber-800">
-                  DEVELOPMENT ONLY
+                  {testOtp ? 'TEST MODE — SMS DELIVERY DISABLED' : 'DEVELOPMENT ONLY'}
                 </span>
                 <p className="text-[13px] font-semibold text-[#14243A] font-mono mt-0.5 m-0">
-                  Development OTP: {developmentOtp}
+                  {testOtp ? `TEST OTP: ${testOtp}` : `Development OTP: ${developmentOtp}`}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => {
-                  void navigator.clipboard.writeText(developmentOtp)
+                  void navigator.clipboard.writeText(testOtp || developmentOtp)
                   setCopiedOtp(true)
                   setTimeout(() => setCopiedOtp(false), 2000)
                 }}

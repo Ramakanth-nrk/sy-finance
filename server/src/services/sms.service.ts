@@ -57,7 +57,19 @@ class UnconfiguredProductionSmsProvider implements SmsProvider {
   }
 }
 
-export function createSmsProvider(appEnv: typeof env.APP_ENV): SmsProvider {
+class TestModeSmsProvider implements SmsProvider {
+  async sendOtp(mobile: string, _otp: string, expiryMinutes: number): Promise<void> {
+    console.info(`[TEST OTP] SMS delivery disabled; test OTP issued for allowlisted mobile (${mobile.slice(-4)}, expires in ${expiryMinutes}m)`)
+  }
+}
+
+export function createSmsProvider(
+  appEnv: typeof env.APP_ENV,
+  deliveryMode: typeof env.OTP_DELIVERY_MODE = env.OTP_DELIVERY_MODE,
+): SmsProvider {
+  if (deliveryMode === 'test') {
+    return new TestModeSmsProvider()
+  }
   if (appEnv === 'production') {
     return new UnconfiguredProductionSmsProvider()
   }
@@ -67,4 +79,4 @@ export function createSmsProvider(appEnv: typeof env.APP_ENV): SmsProvider {
   return new DevelopmentSmsProvider()
 }
 
-export const smsProvider: SmsProvider = createSmsProvider(env.APP_ENV)
+export const smsProvider: SmsProvider = createSmsProvider(env.APP_ENV, env.OTP_DELIVERY_MODE)

@@ -86,6 +86,17 @@ async function issueSession(
   return csrfToken
 }
 
+function isAllowlistedTestMobile(mobile: string): boolean {
+  const normalized = mobile.replace(/\D/g, '')
+  const last10 = normalized.length >= 10 ? normalized.slice(-10) : normalized
+  return env.OTP_TEST_ALLOWLIST.some((entry) => {
+    if (entry === normalized) return true
+    if (entry.length === 10 && normalized === `91${entry}`) return true
+    if (normalized.length === 10 && entry === `91${normalized}`) return true
+    return entry.length === 10 && last10 === entry && normalized.length === 12 && normalized.startsWith('91')
+  })
+}
+
 export async function requestCustomerOtp(req: Request, res: Response, next: NextFunction) {
   try {
     const parsed = requestOtpSchema.parse(req.body)
@@ -125,7 +136,28 @@ export async function requestCustomerOtp(req: Request, res: Response, next: Next
       }
     }
 
-    const otp = generateNumericOtp(6)
+    const isTestMode = env.OTP_DELIVERY_MODE === 'test'
+    let otp: string
+
+    if (isTestMode) {
+      const hasAllowlist = env.OTP_TEST_ALLOWLIST.length > 0
+      if (env.APP_ENV === 'production' && !hasAllowlist) {
+        throw new AppError(
+          'Universal test OTP mode is disabled in production. Use APP_ENV=staging or configure OTP_TEST_PHONE_NUMBERS.',
+          403,
+        )
+      }
+      if (hasAllowlist && !isAllowlistedTestMobile(mobile)) {
+        throw new AppError(
+          'SMS delivery is currently in test mode. Only allowlisted test mobile numbers can request an OTP.',
+          403,
+        )
+      }
+      otp = env.OTP_TEST_CODE
+    } else {
+      otp = generateNumericOtp(6)
+    }
+
     const otpHash = hashToken(otp)
     const expiresAt = new Date(Date.now() + env.OTP_EXPIRY_MINUTES * 60 * 1000)
 
@@ -143,9 +175,11 @@ export async function requestCustomerOtp(req: Request, res: Response, next: Next
 
     res.status(200).json({
       success: true,
-      message: 'OTP sent successfully',
+      message: isTestMode ? 'Test OTP generated' : 'OTP sent successfully',
       expiresInMinutes: env.OTP_EXPIRY_MINUTES,
-      ...(env.APP_ENV === 'development' ? { developmentOtp: otp } : {}),
+      otpDeliveryMode: env.OTP_DELIVERY_MODE,
+      ...(isTestMode ? { testOtp: otp } : {}),
+      ...(!isTestMode && env.APP_ENV === 'development' ? { developmentOtp: otp } : {}),
     })
   } catch (err) {
     next(err)
