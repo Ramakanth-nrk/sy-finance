@@ -1,0 +1,53 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import dotenv from 'dotenv'
+import { z } from 'zod'
+
+// Load root .env regardless of whether the server is started from /server or project root.
+const rootEnvCandidates = [
+  path.resolve(__dirname, '../../../.env'),
+  path.resolve(process.cwd(), '.env'),
+  path.resolve(process.cwd(), '../.env'),
+]
+
+for (const envPath of rootEnvCandidates) {
+  if (fs.existsSync(envPath)) {
+    dotenv.config({ path: envPath })
+    break
+  }
+}
+
+const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  APP_ENV: z.enum(['development', 'staging', 'production']).optional(),
+  PORT: z.coerce.number().int().positive().default(5000),
+  API_PREFIX: z.string().min(1).default('/api/v1'),
+  CORS_ORIGIN: z.string().min(1).optional(),
+  FRONTEND_URL: z.string().min(1).optional(),
+  DATABASE_URL: z.string().min(1, 'DATABASE_URL is required in root .env'),
+  JWT_ACCESS_SECRET: z.string().min(16, 'JWT_ACCESS_SECRET must be at least 16 characters'),
+  JWT_REFRESH_SECRET: z.string().min(16, 'JWT_REFRESH_SECRET must be at least 16 characters'),
+  ACCESS_TOKEN_TTL: z.string().default('15m'),
+  REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(7),
+  OTP_EXPIRY_MINUTES: z.coerce.number().int().positive().default(5),
+  OTP_RESEND_COOLDOWN_SECONDS: z.coerce.number().int().positive().default(60),
+  OTP_MAX_ATTEMPTS: z.coerce.number().int().positive().default(5),
+  STAGING_OTP_TEST_KEY: z.string().min(16).optional(),
+})
+
+const parsed = envSchema.safeParse(process.env)
+
+if (!parsed.success) {
+  console.error('Invalid environment variables:', parsed.error.flatten().fieldErrors)
+  throw new Error('Environment validation failed. Check your root .env file.')
+}
+
+const data = parsed.data
+
+export const env = {
+  ...data,
+  APP_ENV:
+    data.APP_ENV ??
+    (data.NODE_ENV === 'production' ? 'production' : 'development'),
+  CORS_ORIGIN: data.CORS_ORIGIN ?? data.FRONTEND_URL ?? 'http://localhost:3000',
+}

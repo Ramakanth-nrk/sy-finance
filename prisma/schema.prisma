@@ -1,0 +1,424 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADVISOR
+  CUSTOMER
+}
+
+enum ApplicationStatus {
+  NEW
+  CONTACT_PENDING
+  CONTACTED
+  DOCUMENTS_PENDING
+  DOCUMENTS_RECEIVED
+  IN_PROGRESS
+  SUBMITTED_TO_PARTNER
+  COMPLETED
+  REJECTED
+  CANCELLED
+}
+
+enum FollowUpStatus {
+  PENDING
+  SCHEDULED
+  COMPLETED
+  MISSED
+  CANCELLED
+}
+
+enum CallOutcome {
+  CALL_CONNECTED
+  NO_ANSWER
+  BUSY
+  CUSTOMER_REQUESTED_CALLBACK
+  CUSTOMER_INTERESTED
+  CUSTOMER_NOT_INTERESTED
+  WRONG_NUMBER
+}
+
+enum NotificationType {
+  NEW_APPLICATION
+  APPLICATION_ASSIGNED
+  FOLLOW_UP_REMINDER
+  STATUS_CHANGED
+  SYSTEM
+  CREDIT_HEALTH_REQUEST
+  CREDIT_HEALTH_ASSIGNED
+  CREDIT_HEALTH_UPDATED
+}
+
+enum CreditHealthStatus {
+  NEW
+  CONTACT_PENDING
+  CONTACTED
+  UNDER_REVIEW
+  GUIDANCE_PROVIDED
+  COMPLETED
+  CANCELLED
+}
+
+enum CreditHealthContactMethod {
+  CALL
+  WHATSAPP
+}
+
+enum CreditHealthPaymentStatus {
+  NOT_REQUIRED
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+model User {
+  id               String    @id @default(uuid()) @db.Uuid
+  fullName         String
+  email            String?   @unique
+  mobile           String    @unique
+  passwordHash     String?
+  role             Role      @default(CUSTOMER)
+  isActive         Boolean   @default(true)
+  emailVerifiedAt  DateTime?
+  mobileVerifiedAt DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  customerProfile       CustomerProfile?
+  advisorProfile        AdvisorProfile?
+  otpVerifications      OtpVerification[]
+  refreshTokens         RefreshToken[]
+  statusChanges         ApplicationStatusHistory[] @relation("StatusChangedBy")
+  advisorAssignments    ApplicationAssignment[]    @relation("AssignedAdvisor")
+  assignedByAssignments ApplicationAssignment[]    @relation("AssignedByUser")
+  internalNotes         InternalNote[]
+  followUps             FollowUp[]
+  notifications         Notification[]
+  auditLogs             AuditLog[]
+  creditHealthAssignments CreditHealthRequest[] @relation("CreditHealthAssignedAdvisor")
+
+  @@index([role])
+  @@index([isActive])
+}
+
+model CustomerProfile {
+  id                   String    @id @default(uuid()) @db.Uuid
+  userId               String    @unique @db.Uuid
+  city                 String?
+  state                String?
+  dateOfBirth          DateTime?
+  occupation           String?
+  preferredContactTime String?
+  profilePhotoUrl      String?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  user                 User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  applications         Application[]
+  creditHealthRequests CreditHealthRequest[]
+}
+
+model AdvisorProfile {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @unique @db.Uuid
+  employeeCode String?  @unique
+  designation  String?
+  department   String?
+  isAvailable  Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user               User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  servicePermissions AdvisorServicePermission[]
+}
+
+model AdvisorServicePermission {
+  id        String   @id @default(uuid()) @db.Uuid
+  advisorId String   @db.Uuid
+  serviceId String   @db.Uuid
+  createdAt DateTime @default(now())
+
+  advisor AdvisorProfile @relation(fields: [advisorId], references: [id], onDelete: Cascade)
+  service Service        @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@unique([advisorId, serviceId])
+  @@index([serviceId])
+}
+
+model OtpVerification {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String?   @db.Uuid
+  mobile      String
+  otpHash     String
+  expiresAt   DateTime
+  attempts    Int       @default(0)
+  maxAttempts Int       @default(5)
+  verifiedAt  DateTime?
+  lastSentAt  DateTime  @default(now())
+  createdAt   DateTime  @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([mobile, createdAt])
+  @@index([expiresAt])
+}
+
+model RefreshToken {
+  id                  String    @id @default(uuid()) @db.Uuid
+  userId              String    @db.Uuid
+  tokenHash           String    @unique
+  familyId            String
+  expiresAt           DateTime
+  revokedAt           DateTime?
+  replacedByTokenHash String?
+  userAgent           String?
+  ipAddress           String?
+  createdAt           DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@index([expiresAt])
+}
+
+model ServiceCategory {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String   @unique
+  slug         String   @unique
+  description  String?
+  displayOrder Int      @default(0)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  services Service[]
+
+  @@index([isActive, displayOrder])
+}
+
+model Service {
+  id                  String   @id @default(uuid()) @db.Uuid
+  categoryId          String   @db.Uuid
+  name                String
+  slug                String   @unique
+  shortDescription    String
+  detailedDescription String?
+  icon                String?
+  displayOrder        Int      @default(0)
+  isActive            Boolean  @default(true)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  category           ServiceCategory            @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  checklists         DocumentChecklist[]
+  applications       Application[]
+  advisorPermissions AdvisorServicePermission[]
+
+  @@index([categoryId, isActive, displayOrder])
+}
+
+model DocumentChecklist {
+  id           String   @id @default(uuid()) @db.Uuid
+  serviceId    String   @db.Uuid
+  documentName String
+  description  String?
+  isRequired   Boolean  @default(false)
+  displayOrder Int      @default(0)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@index([serviceId, isActive, displayOrder])
+}
+
+model Application {
+  id                           String            @id @default(uuid()) @db.Uuid
+  referenceId                  String            @unique
+  customerId                   String            @db.Uuid
+  serviceId                    String            @db.Uuid
+  submittedFormData            Json
+  preferredContactTime         String?
+  additionalMessage            String?
+  currentStatus                ApplicationStatus @default(NEW)
+  checklistSnapshot            Json
+  documentsCollectedExternally Boolean           @default(false)
+  externalCollectionDate       DateTime?
+  externalCollectionNotes      String?
+  createdAt                    DateTime          @default(now())
+  updatedAt                    DateTime          @updatedAt
+
+  customer      CustomerProfile            @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  service       Service                    @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  statusHistory ApplicationStatusHistory[]
+  assignments   ApplicationAssignment[]
+  internalNotes InternalNote[]
+  followUps     FollowUp[]
+
+  @@index([customerId])
+  @@index([serviceId])
+  @@index([currentStatus])
+  @@index([createdAt])
+}
+
+model ApplicationStatusHistory {
+  id            String             @id @default(uuid()) @db.Uuid
+  applicationId String             @db.Uuid
+  fromStatus    ApplicationStatus?
+  toStatus      ApplicationStatus
+  changedById   String?            @db.Uuid
+  remarks       String?
+  createdAt     DateTime           @default(now())
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  changedBy   User?       @relation("StatusChangedBy", fields: [changedById], references: [id], onDelete: SetNull)
+
+  @@index([applicationId, createdAt])
+}
+
+model ApplicationAssignment {
+  id            String    @id @default(uuid()) @db.Uuid
+  applicationId String    @db.Uuid
+  advisorId     String    @db.Uuid
+  assignedById  String?   @db.Uuid
+  isActive      Boolean   @default(true)
+  assignedAt    DateTime  @default(now())
+  unassignedAt  DateTime?
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  advisor     User        @relation("AssignedAdvisor", fields: [advisorId], references: [id], onDelete: Restrict)
+  assignedBy  User?       @relation("AssignedByUser", fields: [assignedById], references: [id], onDelete: SetNull)
+
+  @@index([applicationId, isActive])
+  @@index([advisorId, isActive])
+}
+
+model InternalNote {
+  id            String   @id @default(uuid()) @db.Uuid
+  applicationId String   @db.Uuid
+  authorId      String   @db.Uuid
+  content       String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  author      User        @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([applicationId, createdAt])
+}
+
+model FollowUp {
+  id            String         @id @default(uuid()) @db.Uuid
+  applicationId String         @db.Uuid
+  advisorId     String         @db.Uuid
+  scheduledAt   DateTime
+  completedAt   DateTime?
+  callDateTime  DateTime?
+  callOutcome   CallOutcome?
+  status        FollowUpStatus @default(SCHEDULED)
+  callSummary   String?
+  nextSteps     String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  advisor     User        @relation(fields: [advisorId], references: [id], onDelete: Restrict)
+
+  @@index([applicationId, scheduledAt])
+  @@index([advisorId, status, scheduledAt])
+}
+
+model Notification {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @db.Uuid
+  type      NotificationType
+  title     String
+  message   String
+  metadata  Json?
+  isRead    Boolean          @default(false)
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt])
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String?  @db.Uuid
+  action     String
+  entityType String
+  entityId   String?
+  metadata   Json?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId, createdAt])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+model CreditHealthService {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String
+  slug         String   @unique
+  description  String
+  price        Int
+  isActive     Boolean  @default(true)
+  displayOrder Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  requests CreditHealthRequest[]
+
+  @@index([isActive, displayOrder])
+}
+
+model CreditHealthRequest {
+  id                     String                    @id @default(uuid()) @db.Uuid
+  referenceNumber        String                    @unique
+  customerId             String                    @db.Uuid
+  serviceId              String                    @db.Uuid
+  serviceNameSnapshot    String
+  servicePriceSnapshot   Int
+  paymentStatus          CreditHealthPaymentStatus @default(NOT_REQUIRED)
+  assignedAdvisorId      String?                   @db.Uuid
+  fullName               String
+  mobile                 String
+  email                  String?
+  preferredContactMethod CreditHealthContactMethod @default(CALL)
+  preferredContactTime   String?
+  customerDescription    String
+  consentAccepted        Boolean                   @default(false)
+  consentAcceptedAt      DateTime
+  status                 CreditHealthStatus        @default(NEW)
+  advisorResponse        String?
+  internalNotes          String?
+  statusTimeline         Json                      @default("[]")
+  createdAt              DateTime                  @default(now())
+  updatedAt              DateTime                  @updatedAt
+  completedAt            DateTime?
+
+  customer        CustomerProfile     @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  service         CreditHealthService @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  assignedAdvisor User?               @relation("CreditHealthAssignedAdvisor", fields: [assignedAdvisorId], references: [id], onDelete: SetNull)
+
+  @@index([customerId])
+  @@index([assignedAdvisorId])
+  @@index([serviceId])
+  @@index([status])
+  @@index([createdAt])
+}
