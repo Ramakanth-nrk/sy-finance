@@ -3,17 +3,22 @@ import path from 'node:path'
 import dotenv from 'dotenv'
 import { z } from 'zod'
 
-// Load root .env regardless of whether the server is started from /server or project root.
-const rootEnvCandidates = [
-  path.resolve(__dirname, '../../../.env'),
-  path.resolve(process.cwd(), '.env'),
-  path.resolve(process.cwd(), '../.env'),
-]
+// Load root .env once regardless of whether the server is started from /server or project root.
+let envLoaded = false
+if (!envLoaded) {
+  const rootEnvCandidates = [
+    path.resolve(__dirname, '../../../.env'),
+    path.resolve(__dirname, '../../.env'),
+    path.resolve(process.cwd(), '.env'),
+    path.resolve(process.cwd(), '../.env'),
+  ]
 
-for (const envPath of rootEnvCandidates) {
-  if (fs.existsSync(envPath)) {
-    dotenv.config({ path: envPath })
-    break
+  for (const envPath of rootEnvCandidates) {
+    if (fs.existsSync(envPath)) {
+      dotenv.config({ path: envPath })
+      envLoaded = true
+      break
+    }
   }
 }
 
