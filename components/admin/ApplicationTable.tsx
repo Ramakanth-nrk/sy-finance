@@ -69,7 +69,7 @@ export default function ApplicationTable({
                   <td className="py-4 px-5 text-right whitespace-nowrap">
                     <Link
                       href={`${detailBasePath}/${app.id}`}
-                      className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-slate-100 text-sm font-semibold text-[#14243A] hover:bg-[#292A87] hover:text-white transition-all"
+                      className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-slate-100 text-sm font-semibold text-[#14243A] hover:bg-[#292A87] hover:!text-white transition-all"
                     >
                       Manage →
                     </Link>

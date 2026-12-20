@@ -112,7 +112,7 @@ export default function AdvisorFollowUpsPage() {
                       await updateAdvisorFollowUp(fu.id, { status: 'COMPLETED' })
                       await load()
                     }}
-                    className="px-4 py-2 rounded-xl border border-[#00A878] bg-emerald-50/60 text-[#00916E] text-xs font-bold hover:bg-[#00A878] hover:text-white cursor-pointer transition-all"
+                    className="px-4 py-2 rounded-xl border border-[#00A878] bg-emerald-50/60 text-[#00916E] text-xs font-bold hover:bg-[#00A878] hover:!text-white cursor-pointer transition-all"
                   >
                     Mark Completed
                   </button>

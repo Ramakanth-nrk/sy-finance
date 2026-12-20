@@ -66,7 +66,7 @@ export default function CustomerTable({ customers }: { customers: AdminCustomerR
                   <td className="py-4 px-5 text-right whitespace-nowrap">
                     <Link
                       href={`/admin/customers/${customer.id}`}
-                      className="inline-flex items-center px-3.5 py-1.5 rounded-xl bg-slate-100 text-xs font-semibold text-[#14243A] hover:bg-[#292A87] hover:text-white transition-all"
+                      className="inline-flex items-center px-3.5 py-1.5 rounded-xl bg-slate-100 text-xs font-semibold text-[#14243A] hover:bg-[#292A87] hover:!text-white transition-all"
                     >
                       Details →
                     </Link>

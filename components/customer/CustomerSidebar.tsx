@@ -61,7 +61,7 @@ export default function CustomerSidebar({
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 px-3 py-4 space-y-1.5 overflow-y-auto" aria-label="Customer dashboard">
+      <nav className="flex-1 px-3 py-4 space-y-1.5 overflow-y-auto no-scrollbar" aria-label="Customer dashboard">
         {navItems.map((item) => {
           const Icon = item.icon
           const active = item.exact

@@ -33,20 +33,20 @@ export default function HumanLedGuidance() {
             Built for transparent,{' '}
             <span className="text-[#292A87]">human-led guidance</span>
           </h2>
-          <p className="text-sm sm:text-base text-[#64748B] leading-relaxed m-0">
+          <p className="text-[15px] sm:text-[17px] text-[#334155] leading-relaxed m-0">
             SY Financial Services acts strictly as a facilitator — never as a lender or credit bureau. Every enquiry is reviewed by a trained advisor who guides you through the process manually.
           </p>
           <div className="pt-1">
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-[#292A87] hover:text-[#08A85A] transition-colors"
+              className="inline-flex items-center gap-2 text-[15px] font-semibold text-[#292A87] hover:text-[#08A85A] transition-colors"
             >
-              Request an advisor callback <ArrowRight size={15} />
+              Request an advisor callback <ArrowRight size={16} />
             </Link>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
           {approachCards.map((card, idx) => {
             const Icon = card.icon
             const iconClass =
@@ -58,17 +58,17 @@ export default function HumanLedGuidance() {
             return (
               <article
                 key={card.title}
-                className="premium-card rounded-2xl p-5 flex flex-col h-full"
+                className="premium-card rounded-2xl p-5 sm:p-6 flex flex-col h-full"
               >
                 <span
                   className={`w-10 h-10 rounded-xl ${iconClass} grid place-items-center mb-3.5 shrink-0`}
                 >
                   <Icon size={18} strokeWidth={1.85} />
                 </span>
-                <h3 className="text-sm font-extrabold text-[#14243A] mb-1.5">
+                <h3 className="text-[15px] sm:text-base font-extrabold text-[#14243A] mb-2">
                   {card.title}
                 </h3>
-                <p className="text-xs text-[#64748B] leading-relaxed m-0">
+                <p className="text-[14px] sm:text-[14.5px] text-[#334155] leading-relaxed m-0">
                   {card.description}
                 </p>
               </article>

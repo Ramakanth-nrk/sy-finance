@@ -88,7 +88,7 @@ export default function AdvisorTable({
                     </button>
                     <Link
                       href={`/admin/advisors/${advisor.id}`}
-                      className="inline-flex items-center px-3.5 py-1.5 rounded-xl bg-slate-100 text-xs font-semibold text-[#14243A] hover:bg-[#00A878] hover:text-white transition-all"
+                      className="inline-flex items-center px-3.5 py-1.5 rounded-xl bg-slate-100 text-xs font-semibold text-[#14243A] hover:bg-[#00A878] hover:!text-white transition-all"
                     >
                       Manage →
                     </Link>

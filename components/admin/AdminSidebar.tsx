@@ -90,7 +90,7 @@ export default function AdminSidebar({
           </button>
         </div>
 
-        <nav className="flex-1 px-3.5 py-5 space-y-1.5 overflow-y-auto" aria-label="Admin navigation">
+        <nav className="flex-1 px-3.5 py-3.5 space-y-1 overflow-y-auto no-scrollbar" aria-label="Admin navigation">
           {adminNavItems.map((item) => {
             const Icon = item.icon
             const active = item.exact

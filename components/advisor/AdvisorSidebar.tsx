@@ -80,7 +80,7 @@ export default function AdvisorSidebar({
           </button>
         </div>
 
-        <nav className="flex-1 px-3.5 py-5 space-y-1.5 overflow-y-auto" aria-label="Advisor navigation">
+        <nav className="flex-1 px-3.5 py-5 space-y-1.5 overflow-y-auto no-scrollbar" aria-label="Advisor navigation">
           {advisorNavItems.map((item) => {
             const Icon = item.icon
             const active = item.exact

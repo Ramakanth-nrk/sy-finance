@@ -39,7 +39,7 @@ export default function ApplicationCard({
 
       <Link
         href={`/dashboard/applications/${application.id}`}
-        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-[#F4F7FC] text-xs font-semibold text-[#172F55] hover:border-[#00A878] hover:text-[#00A878] hover:bg-white transition-all w-full sm:w-auto shrink-0"
+        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-[#F4F7FC] text-xs font-semibold text-[#172F55] hover:border-[#292D91] hover:bg-[#292D91] hover:!text-white transition-all w-full sm:w-auto shrink-0"
       >
         View Details <ArrowRight size={14} />
       </Link>

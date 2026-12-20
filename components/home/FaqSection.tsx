@@ -43,7 +43,7 @@ export default function FaqSection() {
           <h2 className="mt-2 text-2xl sm:text-4xl font-extrabold text-[#14243A] leading-tight m-0">
             Frequently asked questions
           </h2>
-          <p className="mt-2.5 text-sm sm:text-base text-[#64748B] leading-relaxed m-0">
+          <p className="mt-3 text-[15px] sm:text-[17px] text-[#334155] leading-relaxed m-0">
             Clear answers about our manual application review and document collection process.
           </p>
         </div>
@@ -66,7 +66,7 @@ export default function FaqSection() {
                   onClick={() => setOpenIndex(isOpen ? null : idx)}
                   className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left cursor-pointer"
                 >
-                  <span className="text-sm font-semibold text-[#172033]">
+                  <span className="text-[15px] sm:text-base font-bold text-[#14243A]">
                     {item.q}
                   </span>
                   <ChevronDown
@@ -83,7 +83,7 @@ export default function FaqSection() {
                   }`}
                 >
                   <div className="overflow-hidden">
-                    <p className="px-5 pb-4 pt-0 text-xs sm:text-sm text-[#687385] leading-relaxed m-0 border-t border-[#E5E7EB]/60 pt-3">
+                    <p className="px-5 pb-4 text-[14px] sm:text-[15px] text-[#334155] leading-relaxed m-0 border-t border-[#E5E7EB]/60 pt-3.5">
                       {item.a}
                     </p>
                   </div>

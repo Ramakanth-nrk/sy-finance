@@ -461,7 +461,7 @@ export default function AdminServicesPage() {
                       <button
                         type="button"
                         onClick={() => openEditService(svc)}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-100 text-xs font-semibold text-[#14243A] hover:bg-[#292A87] hover:text-white cursor-pointer transition-all"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-100 text-xs font-semibold text-[#14243A] hover:bg-[#292A87] hover:!text-white cursor-pointer transition-all"
                       >
                         <Edit3 size={14} /> Edit
                       </button>

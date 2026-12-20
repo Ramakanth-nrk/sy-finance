@@ -61,15 +61,15 @@ export function ServiceCard({ service }: { service: ServiceCardItem; index?: num
           </span>
         </div>
 
-        <h3 className="mt-4 text-base sm:text-lg font-extrabold text-[#14243A] leading-snug">
+        <h3 className="mt-4 text-[17px] sm:text-[19px] font-extrabold text-[#14243A] leading-snug">
           {service.title}
         </h3>
-        <p className="mt-2 text-xs sm:text-[13px] text-[#64748B] leading-relaxed m-0">
+        <p className="mt-2.5 text-[14px] sm:text-[15px] text-[#334155] leading-relaxed m-0">
           {service.description}
         </p>
 
         {checklistPreview.length > 0 && (
-          <p className="mt-3 text-xs text-[#334155] leading-relaxed m-0">
+          <p className="mt-3.5 text-[13px] sm:text-[13.5px] text-[#334155] leading-relaxed m-0">
             <span className="font-semibold text-[#14243A]">Indicative checklist:</span>{' '}
             {checklistPreview.join(', ')}
             {(service.checklists?.length ?? 0) > 3 ? ', and more' : '.'}
@@ -78,12 +78,12 @@ export function ServiceCard({ service }: { service: ServiceCardItem; index?: num
       </div>
 
       <div className="mt-5 pt-4 border-t border-[#E2E8F0] flex items-center justify-between gap-3">
-        <span className="text-[11px] font-medium text-[#64748B]">
+        <span className="text-xs sm:text-[13px] font-medium text-[#475569]">
           No initial uploads
         </span>
         <Link
           href={`/services/${catSlug}/${service.slug}`}
-          className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold text-[#292A87] hover:text-[#08A85A] transition-colors shrink-0"
+          className="inline-flex items-center gap-1.5 text-[13.5px] sm:text-sm font-semibold text-[#292A87] hover:text-[#08A85A] transition-colors shrink-0"
         >
           Apply Now <ArrowRight size={14} />
         </Link>

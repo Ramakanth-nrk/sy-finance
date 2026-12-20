@@ -81,12 +81,18 @@ textarea {
 
 button:focus-visible,
 a:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible,
 summary:focus-visible {
   outline: 2px solid var(--brand-blue);
   outline-offset: 2px;
+}
+
+input:focus,
+input:focus-visible,
+select:focus,
+select:focus-visible,
+textarea:focus,
+textarea:focus-visible {
+  outline: none;
 }
 
 ::selection {
@@ -621,14 +627,16 @@ summary:focus-visible {
 }
 
 .faq-item summary {
-  min-height: 64px;
+  min-height: 70px;
+  padding: 16px 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 18px;
   color: var(--primary-text);
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.45;
   cursor: pointer;
   list-style: none;
 }
@@ -639,8 +647,9 @@ summary:focus-visible {
 
 .faq-item summary span {
   color: var(--brand-green);
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 400;
+  flex-shrink: 0;
   transition: transform .2s ease;
 }
 
@@ -649,22 +658,22 @@ summary:focus-visible {
 }
 
 .faq-item>p {
-  max-width: 720px;
-  padding: 0 34px 20px 0;
+  max-width: 740px;
+  padding: 0 36px 22px 0;
   margin: 0;
-  color: var(--secondary-text);
-  font-size: 14px;
+  color: #334155;
+  font-size: 15.5px;
   line-height: 1.75;
 }
 
 .faq-contact {
-  padding-top: 28px;
+  padding-top: 32px;
 }
 
 .faq-contact p {
-  margin-bottom: 8px;
-  color: var(--secondary-text);
-  font-size: 13px;
+  margin-bottom: 10px;
+  color: #334155;
+  font-size: 15px;
 }
 
 .about-values {
@@ -960,6 +969,15 @@ summary:focus-visible {
 
 .brand-loader-dot {
   animation: brandDotPulse 1.2s ease-in-out infinite;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

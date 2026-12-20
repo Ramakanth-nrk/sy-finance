@@ -64,7 +64,7 @@ export default async function ServicesPage() {
                   Designed Around Your Needs
                 </span>
               </h1>
-              <p className="mt-4 text-sm sm:text-base text-[#64748B] leading-relaxed m-0">
+              <p className="mt-4 text-[15px] sm:text-[17px] text-[#334155] leading-relaxed m-0">
                 Explore our services, preview indicative document checklists, and submit an enquiry without uploading documents upfront. Our advisor will guide you through the next steps.
               </p>
             </div>
@@ -117,7 +117,7 @@ export default async function ServicesPage() {
                   {category.name}
                 </h2>
                 {category.description && (
-                  <p className="mt-1.5 text-sm text-[#64748B] max-w-2xl m-0">
+                  <p className="mt-2 text-[15px] sm:text-base text-[#334155] max-w-2xl leading-relaxed m-0">
                     {category.description}
                   </p>
                 )}
@@ -144,7 +144,7 @@ export default async function ServicesPage() {
           <div className="bg-[#F5F8FC] border border-[#E2E8F0] rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
               <CheckCircle2 size={18} className="text-[#08A85A] mt-0.5 shrink-0" />
-              <p className="text-xs sm:text-sm text-[#334155] leading-relaxed m-0">
+              <p className="text-[13.5px] sm:text-[15px] text-[#334155] leading-relaxed m-0">
                 Service and document information is indicative only. Requirements vary by financial institution and individual enquiry. SY Financial Services operates as a facilitator.
               </p>
             </div>
