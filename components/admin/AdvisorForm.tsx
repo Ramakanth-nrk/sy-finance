@@ -1,7 +1,7 @@
 'use client'
 
 import { FormEvent, useState } from 'react'
-import { Loader2 } from 'lucide-react'
+import BrandLoader from '@/components/ui/BrandLoader'
 import { AdminServiceOption, ApiClientError } from '@/lib/api'
 
 interface AdvisorFormValues {
@@ -227,10 +227,7 @@ export default function AdvisorForm({
           className="fintech-btn-primary inline-flex items-center justify-center gap-2 min-h-[44px] px-6 rounded-xl text-sm disabled:opacity-60 cursor-pointer"
         >
           {submitting ? (
-            <>
-              <Loader2 size={16} className="animate-spin" />
-              Saving...
-            </>
+            <BrandLoader variant="inline" inverted message="Saving..." />
           ) : mode === 'create' ? (
             'Create Advisor'
           ) : (

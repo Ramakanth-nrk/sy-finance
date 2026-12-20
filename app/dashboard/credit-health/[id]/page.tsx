@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
-import { ArrowLeft, CheckCircle2, Clock, Loader2, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, Clock, ShieldCheck } from 'lucide-react'
+import BrandLoader from '@/components/ui/BrandLoader'
 import {
   ApiClientError,
   CustomerCreditHealthRequest,
@@ -52,9 +53,8 @@ export default function CustomerCreditHealthDetailPage() {
 
   if (loading) {
     return (
-      <div className="fintech-card p-10 flex items-center justify-center gap-2 text-sm text-[#64748B]">
-        <Loader2 className="h-4 w-4 animate-spin text-[#00A878]" />
-        Loading Credit Health request...
+      <div className="fintech-card p-4">
+        <BrandLoader variant="section" message="Loading Credit Health request..." />
       </div>
     )
   }

@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { FormEvent, useCallback, useEffect, useState } from 'react'
-import { CheckCircle2, Edit3, Loader2, Plus, X } from 'lucide-react'
+import { CheckCircle2, Edit3, Plus, X } from 'lucide-react'
+import BrandLoader from '@/components/ui/BrandLoader'
 import {
   AdminCategoryRow,
   AdminServiceOption,
@@ -144,9 +145,8 @@ export default function AdminServicesPage() {
 
   if (loading) {
     return (
-      <div className="fintech-card p-12 flex items-center justify-center gap-3 text-sm font-medium text-slate-600">
-        <Loader2 className="h-5 w-5 animate-spin text-[#00A878]" />
-        Loading services &amp; categories...
+      <div className="fintech-card p-6">
+        <BrandLoader variant="section" message="Loading services & categories..." />
       </div>
     )
   }

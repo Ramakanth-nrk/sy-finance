@@ -6,10 +6,10 @@ import {
   ArrowDown,
   ArrowUp,
   CheckCircle2,
-  Loader2,
   Plus,
   Trash2,
 } from 'lucide-react'
+import BrandLoader from '@/components/ui/BrandLoader'
 import {
   AdminChecklistItem,
   AdminServiceOption,
@@ -104,9 +104,8 @@ function ChecklistsManager() {
 
   if (loading) {
     return (
-      <div className="fintech-card p-12 flex items-center justify-center gap-3 text-sm font-medium text-slate-600">
-        <Loader2 className="h-5 w-5 animate-spin text-[#00A878]" />
-        Loading services...
+      <div className="fintech-card p-6">
+        <BrandLoader variant="section" message="Loading services..." />
       </div>
     )
   }
@@ -209,10 +208,7 @@ function ChecklistsManager() {
 
       <div className="fintech-card overflow-hidden">
         {itemsLoading ? (
-          <div className="p-10 flex items-center justify-center gap-3 text-sm font-medium text-slate-600">
-            <Loader2 className="h-5 w-5 animate-spin text-[#00A878]" />
-            Loading checklist items...
-          </div>
+          <BrandLoader variant="section" message="Loading checklist items..." />
         ) : items.length === 0 ? (
           <div className="p-10 text-center text-sm font-medium text-slate-600">
             No checklist items configured for this service yet.

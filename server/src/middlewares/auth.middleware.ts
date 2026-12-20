@@ -32,6 +32,7 @@ export async function authenticate(req: Request, _res: Response, next: NextFunct
     const token = (req.cookies?.[COOKIE_NAMES.accessToken] as string | undefined) || bearer
 
     if (!token) {
+      console.warn(`[AUTH] Missing access token on ${req.method} ${req.originalUrl}`)
       throw new AppError('Authentication required', 401)
     }
 
@@ -39,6 +40,7 @@ export async function authenticate(req: Request, _res: Response, next: NextFunct
     try {
       payload = verifyAccessToken(token)
     } catch {
+      console.warn(`[AUTH] Invalid or expired access token on ${req.method} ${req.originalUrl}`)
       throw new AppError('Invalid or expired access token', 401)
     }
 
@@ -57,6 +59,9 @@ export async function authenticate(req: Request, _res: Response, next: NextFunct
     })
 
     if (!user || !user.isActive) {
+      console.warn(
+        `[AUTH] Account inactive or missing during authenticate (userId=${payload.sub}, found=${Boolean(user)}, isActive=${user?.isActive ?? false})`,
+      )
       throw new AppError('Account is inactive or not found', 401)
     }
 

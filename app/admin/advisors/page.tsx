@@ -1,7 +1,8 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { Loader2, Plus, Search, X } from 'lucide-react'
+import { Plus, Search, X } from 'lucide-react'
+import BrandLoader from '@/components/ui/BrandLoader'
 import {
   AdminAdvisorRow,
   AdminServiceOption,
@@ -143,9 +144,8 @@ export default function AdminAdvisorsPage() {
       </div>
 
       {loading ? (
-        <div className="fintech-card p-12 flex items-center justify-center gap-3 text-sm font-medium text-slate-600">
-          <Loader2 className="h-5 w-5 animate-spin text-[#00A878]" />
-          Loading advisors...
+        <div className="fintech-card p-6">
+          <BrandLoader variant="section" message="Loading advisors..." />
         </div>
       ) : (
         <AdvisorTable

@@ -6,11 +6,11 @@ import {
   CalendarClock,
   Check,
   CheckCircle2,
-  Loader2,
   MessageSquarePlus,
   PhoneCall,
   UserCheck,
 } from 'lucide-react'
+import BrandLoader from '@/components/ui/BrandLoader'
 import {
   ApiClientError,
   ApplicationStatus,
@@ -443,8 +443,11 @@ export default function ApplicationDetailView({
                   disabled={busy === 'followup'}
                   className="fintech-btn-primary inline-flex items-center justify-center gap-2 min-h-[44px] px-6 rounded-xl text-sm cursor-pointer disabled:opacity-60"
                 >
-                  {busy === 'followup' ? <Loader2 size={16} className="animate-spin" /> : null}
-                  Save Follow-up
+                  {busy === 'followup' ? (
+                    <BrandLoader variant="inline" inverted message="Saving Follow-up..." />
+                  ) : (
+                    'Save Follow-up'
+                  )}
                 </button>
               </div>
             </form>

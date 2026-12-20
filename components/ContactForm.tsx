@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { FormEvent, useEffect, useState } from 'react'
-import { ArrowRight, ArrowUpRight, CheckCircle2, Loader2 } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, CheckCircle2 } from 'lucide-react'
+import BrandLoader from '@/components/ui/BrandLoader'
 import { ApiClientError, getPublicServices, submitPublicApplication } from '@/lib/api'
 import { services as staticServices } from '@/lib/services'
 import CustomSelect from '@/components/ui/CustomSelect'
@@ -241,9 +242,7 @@ export default function ContactForm({ initialService = '' }: { initialService?: 
         disabled={submitting}
       >
         {submitting ? (
-          <>
-            <Loader2 size={16} className="animate-spin" /> Submitting enquiry...
-          </>
+          <BrandLoader variant="inline" inverted message="Submitting enquiry..." />
         ) : (
           <>
             Submit Enquiry <ArrowUpRight size={16} />

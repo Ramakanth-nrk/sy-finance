@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
-import { ArrowLeft, Check, Headset, Loader2 } from 'lucide-react'
+import { ArrowLeft, Check, Headset } from 'lucide-react'
+import BrandLoader from '@/components/ui/BrandLoader'
 import {
   ApiClientError,
   CustomerApplicationDetail,
@@ -48,9 +49,8 @@ export default function CustomerApplicationDetailPage() {
 
   if (loading) {
     return (
-      <div className="fintech-card p-10 flex items-center justify-center gap-2 text-xs text-[#64748B]">
-        <Loader2 className="h-4 w-4 animate-spin text-[#00A878]" />
-        Loading application details...
+      <div className="fintech-card p-4">
+        <BrandLoader variant="section" message="Loading application details..." />
       </div>
     )
   }

@@ -96,6 +96,38 @@ const AUTH_NO_REFRESH_PATHS = new Set([
 ])
 
 let refreshInFlight: Promise<boolean> | null = null
+let csrfInitInFlight: Promise<string | null> | null = null
+
+export async function initCsrfToken(forceRefresh = false): Promise<string | null> {
+  if (typeof window === 'undefined') return null
+  if (!forceRefresh) {
+    const existing = getCsrfToken()
+    if (existing) return existing
+  }
+  if (csrfInitInFlight) return csrfInitInFlight
+
+  csrfInitInFlight = (async () => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/auth/csrf`, {
+        method: 'GET',
+        credentials: 'include',
+      })
+      if (!res.ok) return null
+      const data = (await res.json().catch(() => null)) as { csrfToken?: string } | null
+      if (data?.csrfToken) {
+        setCachedCsrfToken(data.csrfToken)
+        return data.csrfToken
+      }
+      return getCookieValue('sy_csrf_token')
+    } catch {
+      return null
+    } finally {
+      csrfInitInFlight = null
+    }
+  })()
+
+  return csrfInitInFlight
+}
 
 async function tryRefreshAccessToken(): Promise<boolean> {
   if (typeof window === 'undefined') return false
@@ -103,12 +135,13 @@ async function tryRefreshAccessToken(): Promise<boolean> {
 
   refreshInFlight = (async () => {
     try {
-      const csrfToken = getCsrfToken()
+      const csrfToken = await initCsrfToken()
       const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
         method: 'POST',
         credentials: 'include',
         headers: csrfToken ? { 'X-CSRF-Token': csrfToken } : {},
       })
+      console.info(`[AUTH] /auth/refresh response status=${res.status}`)
       if (!res.ok) {
         setCachedCsrfToken(null)
         return false
@@ -137,7 +170,8 @@ export async function apiRequest<T>(
   const normalizedPath = path.startsWith('/') ? path : `/${path}`
   const url = `${API_BASE_URL}${normalizedPath}`
   const upperMethod = method.toUpperCase()
-  const csrfToken = !SAFE_METHODS.has(upperMethod) ? getCsrfToken() : null
+  const isMutating = !SAFE_METHODS.has(upperMethod)
+  const csrfToken = isMutating ? await initCsrfToken() : null
 
   let response: Response
   try {
@@ -167,6 +201,16 @@ export async function apiRequest<T>(
     const refreshed = await tryRefreshAccessToken()
     if (refreshed) {
       return apiRequest<T>(path, options, true)
+    }
+  }
+
+  if (response.status === 403 && isMutating && !_retried) {
+    const peek = (await response.clone().json().catch(() => null)) as { message?: string } | null
+    if (peek?.message?.toLowerCase().includes('csrf')) {
+      const freshCsrf = await initCsrfToken(true)
+      if (freshCsrf) {
+        return apiRequest<T>(path, options, true)
+      }
     }
   }
 

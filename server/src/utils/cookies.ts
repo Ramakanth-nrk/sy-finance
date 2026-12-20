@@ -20,6 +20,16 @@ export function getCookieConfig() {
   }
 }
 
+export function setCsrfCookie(res: Response, csrfToken: string) {
+  res.cookie(COOKIE_NAMES.csrfToken, csrfToken, {
+    httpOnly: false,
+    sameSite: cookieSameSite,
+    secure: isProd,
+    path: '/',
+    maxAge: env.REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60 * 1000,
+  })
+}
+
 export function setAuthCookies(
   res: Response,
   accessToken: string,
@@ -42,13 +52,7 @@ export function setAuthCookies(
     maxAge: env.REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60 * 1000,
   })
 
-  res.cookie(COOKIE_NAMES.csrfToken, csrfToken, {
-    httpOnly: false,
-    sameSite: cookieSameSite,
-    secure: isProd,
-    path: '/',
-    maxAge: env.REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60 * 1000,
-  })
+  setCsrfCookie(res, csrfToken)
 }
 
 export function clearAuthCookies(res: Response) {

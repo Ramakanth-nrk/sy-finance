@@ -1,7 +1,8 @@
 'use client'
 
 import { ChangeEvent, FormEvent, useRef, useState } from 'react'
-import { Camera, CheckCircle2, Loader2, Trash2, UserRound } from 'lucide-react'
+import { Camera, CheckCircle2, Trash2, UserRound } from 'lucide-react'
+import BrandLoader from '@/components/ui/BrandLoader'
 import {
   ApiClientError,
   AuthUser,
@@ -202,7 +203,7 @@ export default function CustomerProfileForm({
             onClick={() => fileInputRef.current?.click()}
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-[#F4F7FC] text-xs font-semibold text-[#172F55] hover:border-[#00A878] hover:text-[#00A878] disabled:opacity-50 transition-colors cursor-pointer"
           >
-            {photoBusy ? <Loader2 size={14} className="animate-spin" /> : <Camera size={14} />}
+            {photoBusy ? <BrandLoader variant="inline" /> : <Camera size={14} />}
             {photoUrl ? 'Change Photo' : 'Upload Photo'}
           </button>
 
@@ -337,10 +338,7 @@ export default function CustomerProfileForm({
             className="fintech-btn-primary inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm disabled:opacity-60 cursor-pointer w-full sm:w-auto"
           >
             {saving ? (
-              <>
-                <Loader2 size={15} className="animate-spin" />
-                Saving...
-              </>
+              <BrandLoader variant="inline" inverted message="Saving..." />
             ) : (
               'Save Changes'
             )}

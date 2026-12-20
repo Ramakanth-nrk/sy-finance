@@ -2,7 +2,8 @@
 
 import { useSearchParams } from 'next/navigation'
 import { Suspense, useCallback, useEffect, useState } from 'react'
-import { Loader2, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
+import BrandLoader from '@/components/ui/BrandLoader'
 import {
   ApplicationStatus,
   getAdvisorApplications,
@@ -122,9 +123,8 @@ function AdvisorApplicationsManager() {
       </div>
 
       {loading ? (
-        <div className="fintech-card p-12 flex items-center justify-center gap-3 text-sm font-medium text-slate-600">
-          <Loader2 className="h-5 w-5 animate-spin text-[#00A878]" />
-          Loading assigned applications...
+        <div className="fintech-card p-6">
+          <BrandLoader variant="section" message="Loading assigned applications..." />
         </div>
       ) : (
         <AssignedApplications applications={applications} />
@@ -163,9 +163,8 @@ export default function AdvisorApplicationsPage() {
   return (
     <Suspense
       fallback={
-        <div className="fintech-card p-12 flex items-center justify-center gap-3 text-sm font-medium text-slate-600">
-          <Loader2 className="h-5 w-5 animate-spin text-[#00A878]" />
-          Loading assigned applications...
+        <div className="fintech-card p-6">
+          <BrandLoader variant="section" message="Loading assigned applications..." />
         </div>
       }
     >

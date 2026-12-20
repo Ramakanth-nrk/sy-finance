@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Loader2, ShieldCheck } from 'lucide-react'
+import { ShieldCheck } from 'lucide-react'
+import BrandLoader from '@/components/ui/BrandLoader'
 import { getAdminReports } from '@/lib/api'
 import { formatDateTime } from '@/components/customer/statusUtils'
 
@@ -19,9 +20,8 @@ export default function AdminReportsPage() {
 
   if (loading || !data) {
     return (
-      <div className="fintech-card p-12 flex items-center justify-center gap-3 text-sm font-medium text-slate-600">
-        <Loader2 className="h-5 w-5 animate-spin text-[#00A878]" />
-        Loading reports &amp; audit logs...
+      <div className="fintech-card p-6">
+        <BrandLoader variant="section" message="Loading reports & audit logs..." />
       </div>
     )
   }

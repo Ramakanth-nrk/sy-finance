@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { FormEvent, useState } from 'react'
-import { ArrowRight, CheckCircle2, Loader2 } from 'lucide-react'
+import { ArrowRight, CheckCircle2 } from 'lucide-react'
+import BrandLoader from '@/components/ui/BrandLoader'
 import { ApiClientError, submitPublicApplication } from '@/lib/api'
 import CustomSelect from '@/components/ui/CustomSelect'
 
@@ -304,10 +305,7 @@ export default function ServiceEnquiryForm({
           className="button button-primary w-full disabled:opacity-60"
         >
           {submitting ? (
-            <>
-              <Loader2 size={16} className="animate-spin" />
-              Submitting Request...
-            </>
+            <BrandLoader variant="inline" inverted message="Submitting Request..." />
           ) : (
             <>
               Submit Enquiry Request <ArrowRight size={16} />

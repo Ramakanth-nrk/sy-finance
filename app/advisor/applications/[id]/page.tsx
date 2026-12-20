@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
-import { ArrowLeft, Loader2 } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
+import BrandLoader from '@/components/ui/BrandLoader'
 import {
   addAdvisorApplicationNote,
   ApiClientError,
@@ -42,9 +43,8 @@ export default function AdvisorApplicationDetailPage() {
 
   if (loading) {
     return (
-      <div className="fintech-card p-12 flex items-center justify-center gap-3 text-sm font-medium text-slate-600">
-        <Loader2 className="h-5 w-5 animate-spin text-[#00A878]" />
-        Loading application...
+      <div className="fintech-card p-6">
+        <BrandLoader variant="section" message="Loading application..." />
       </div>
     )
   }

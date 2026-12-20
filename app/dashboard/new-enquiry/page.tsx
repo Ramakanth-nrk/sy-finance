@@ -10,9 +10,9 @@ import {
   Check,
   CheckCircle2,
   FileText,
-  Loader2,
   ShieldCheck,
 } from 'lucide-react'
+import BrandLoader from '@/components/ui/BrandLoader'
 import {
   ApiClientError,
   getPublicServices,
@@ -382,10 +382,7 @@ function NewEnquiryContent() {
             className="fintech-btn-primary w-full h-12 rounded-xl text-sm inline-flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
           >
             {submitting ? (
-              <>
-                <Loader2 size={16} className="animate-spin" />
-                Submitting Enquiry...
-              </>
+              <BrandLoader variant="inline" inverted message="Submitting Enquiry..." />
             ) : (
               <>
                 Submit Enquiry <ArrowUpRight size={16} />
@@ -454,9 +451,8 @@ export default function CustomerNewEnquiryPage() {
   return (
     <Suspense
       fallback={
-        <div className="fintech-card p-10 flex items-center justify-center gap-2 text-xs text-[#64748B]">
-          <Loader2 className="h-4 w-4 animate-spin text-[#00A878]" />
-          Loading enquiry form...
+        <div className="fintech-card p-4">
+          <BrandLoader variant="section" message="Loading enquiry form..." />
         </div>
       }
     >

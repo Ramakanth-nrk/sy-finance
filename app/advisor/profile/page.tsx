@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Loader2 } from 'lucide-react'
+import BrandLoader from '@/components/ui/BrandLoader'
 import { getAdvisorProfile } from '@/lib/api'
 import { formatDate } from '@/components/customer/statusUtils'
 
@@ -19,9 +19,8 @@ export default function AdvisorProfilePage() {
 
   if (loading || !profile) {
     return (
-      <div className="fintech-card p-12 flex items-center justify-center gap-3 text-sm font-medium text-slate-600">
-        <Loader2 className="h-5 w-5 animate-spin text-[#00A878]" />
-        Loading profile...
+      <div className="fintech-card p-6">
+        <BrandLoader variant="section" message="Loading profile..." />
       </div>
     )
   }

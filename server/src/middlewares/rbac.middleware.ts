@@ -6,11 +6,15 @@ import { AppError } from '../utils/AppError'
 export function requireRole(...allowedRoles: Role[]) {
   return (req: Request, _res: Response, next: NextFunction) => {
     if (!req.user) {
+      console.warn(`[RBAC] Authorization failed (401): unauthenticated on ${req.method} ${req.originalUrl}`)
       next(new AppError('Authentication required', 401))
       return
     }
 
     if (!allowedRoles.includes(req.user.role)) {
+      console.warn(
+        `[RBAC] Role check failed (403): userId=${req.user.id}, role=${req.user.role}, allowed=${allowedRoles.join(',')}, path=${req.originalUrl}`,
+      )
       next(new AppError('Forbidden: insufficient role permissions', 403))
       return
     }
@@ -90,6 +94,9 @@ export function verifyAdvisorScope(
       })
 
       if (!assignment) {
+        console.warn(
+          `[RBAC] Advisor scope failed (403): userId=${req.user.id}, applicationId=${applicationId}, path=${req.originalUrl}`,
+        )
         throw new AppError('Forbidden: application is not assigned to you', 403)
       }
 
@@ -119,6 +126,9 @@ export function requireAdvisorServicePermission(
       }
 
       if (req.user.role !== Role.ADVISOR || !req.user.advisorProfile) {
+        console.warn(
+          `[RBAC] Advisor service permission failed (403): userId=${req.user.id}, role=${req.user.role}, hasAdvisorProfile=${Boolean(req.user.advisorProfile)}`,
+        )
         throw new AppError('Forbidden: advisor access required', 403)
       }
 
@@ -138,6 +148,9 @@ export function requireAdvisorServicePermission(
       })
 
       if (!permission) {
+        console.warn(
+          `[RBAC] Advisor service permission denied (403): userId=${req.user.id}, serviceId=${serviceId}`,
+        )
         throw new AppError('Forbidden: you do not have permission for this service', 403)
       }
 

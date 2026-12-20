@@ -11,7 +11,8 @@ import {
   useState,
 } from 'react'
 import { createPortal } from 'react-dom'
-import { Check, ChevronDown, Loader2, Search, X } from 'lucide-react'
+import { Check, ChevronDown, Search, X } from 'lucide-react'
+import BrandLoader from '@/components/ui/BrandLoader'
 import { cn } from '@/lib/utils'
 
 export interface CustomSelectOption {
@@ -505,7 +506,7 @@ export default function CustomSelect({
           </span>
 
           <span className="flex items-center gap-1.5 shrink-0">
-            {loading && <Loader2 size={16} className="animate-spin text-[#00A878]" />}
+            {loading && <BrandLoader variant="inline" />}
             {showClear && (
               <span
                 role="button"

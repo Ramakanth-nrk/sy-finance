@@ -6,9 +6,26 @@ declare global {
   var __prisma: PrismaClient | undefined
 }
 
+function buildDatabaseUrl(rawUrl: string): string {
+  try {
+    const parsed = new URL(rawUrl)
+    if (!parsed.searchParams.has('connection_limit')) {
+      parsed.searchParams.set('connection_limit', '5')
+    }
+    return parsed.toString()
+  } catch {
+    return rawUrl
+  }
+}
+
 export const prisma =
   global.__prisma ??
   new PrismaClient({
+    datasources: {
+      db: {
+        url: buildDatabaseUrl(env.DATABASE_URL),
+      },
+    },
     log: env.NODE_ENV === 'development' ? ['error', 'warn'] : ['error'],
   })
 

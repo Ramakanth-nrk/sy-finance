@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
-import { ArrowUpRight, FileText, Loader2 } from 'lucide-react'
+import { ArrowUpRight, FileText } from 'lucide-react'
+import BrandLoader from '@/components/ui/BrandLoader'
 import { CustomerApplicationSummary, getCustomerApplications } from '@/lib/api'
 import { useAutoRefresh } from '@/lib/useAutoRefresh'
 import ApplicationCard from '@/components/customer/ApplicationCard'
@@ -62,9 +63,8 @@ export default function CustomerApplicationsPage() {
       )}
 
       {loading ? (
-        <div className="fintech-card p-10 flex items-center justify-center gap-2 text-xs text-[#64748B]">
-          <Loader2 className="h-4 w-4 animate-spin text-[#00A878]" />
-          Loading your applications...
+        <div className="fintech-card p-4">
+          <BrandLoader variant="section" message="Loading your applications..." />
         </div>
       ) : applications.length === 0 ? (
         <div className="fintech-card p-10 text-center">

@@ -9,10 +9,10 @@ import {
   CheckCircle2,
   Copy,
   KeyRound,
-  Loader2,
   Phone,
   Send,
 } from 'lucide-react'
+import BrandLoader from '@/components/ui/BrandLoader'
 import {
   ApiClientError,
   requestCustomerOtp,
@@ -332,10 +332,7 @@ export default function HeroApplicationForm({
             className="w-full inline-flex items-center justify-center gap-2 h-11 px-5 rounded-lg bg-[#00A897] hover:bg-[#008f81] text-white text-sm font-semibold transition-colors disabled:opacity-60 cursor-pointer"
           >
             {loading ? (
-              <>
-                <Loader2 size={16} className="animate-spin" />
-                Sending OTP...
-              </>
+              <BrandLoader variant="inline" inverted message="Sending OTP..." />
             ) : (
               <>
                 <Send size={15} />
@@ -435,10 +432,11 @@ export default function HeroApplicationForm({
             className="w-full inline-flex items-center justify-center gap-2 h-11 px-5 rounded-lg bg-[#00A897] hover:bg-[#008f81] text-white text-sm font-semibold transition-colors disabled:opacity-60 cursor-pointer"
           >
             {loading ? (
-              <>
-                <Loader2 size={16} className="animate-spin" />
-                {step === 'submitting_app' ? 'Creating Application...' : 'Verifying OTP...'}
-              </>
+              <BrandLoader
+                variant="inline"
+                inverted
+                message={step === 'submitting_app' ? 'Creating Application...' : 'Verifying OTP...'}
+              />
             ) : isVerified ? (
               <>
                 Complete Application <ArrowRight size={16} />

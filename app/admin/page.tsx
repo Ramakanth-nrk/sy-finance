@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
-import { ArrowRight, CalendarClock, Loader2 } from 'lucide-react'
+import { ArrowRight, CalendarClock } from 'lucide-react'
+import BrandLoader from '@/components/ui/BrandLoader'
 import { AdminDashboardStats, getAdminDashboard, StaffApplicationRow } from '@/lib/api'
 import { useAutoRefresh } from '@/lib/useAutoRefresh'
 import { useAdminPortal } from '@/components/admin/AdminPortalContext'
@@ -80,9 +81,8 @@ export default function AdminDashboardPage() {
 
   if (loading) {
     return (
-      <div className="fintech-card p-12 flex items-center justify-center gap-3 text-sm font-medium text-slate-600">
-        <Loader2 className="h-5 w-5 animate-spin text-[#00A878]" />
-        Loading dashboard metrics...
+      <div className="fintech-card p-6">
+        <BrandLoader variant="section" message="Loading dashboard metrics..." />
       </div>
     )
   }

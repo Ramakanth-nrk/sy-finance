@@ -11,7 +11,7 @@ import {
   smsProvider,
 } from '../services/sms.service'
 import { AppError } from '../utils/AppError'
-import { clearAuthCookies, COOKIE_NAMES, setAuthCookies } from '../utils/cookies'
+import { clearAuthCookies, COOKIE_NAMES, setAuthCookies, setCsrfCookie } from '../utils/cookies'
 import {
   generateNumericOtp,
   generateRandomToken,
@@ -94,6 +94,21 @@ function isAllowlistedTestMobile(mobile: string): boolean {
     if (entry.length === 10 && normalized === `91${entry}`) return true
     if (normalized.length === 10 && entry === `91${normalized}`) return true
     return entry.length === 10 && last10 === entry && normalized.length === 12 && normalized.startsWith('91')
+  })
+}
+
+export function getCsrfToken(req: Request, res: Response) {
+  const existing = req.cookies?.[COOKIE_NAMES.csrfToken]
+  const csrfToken =
+    typeof existing === 'string' && existing.length >= 16
+      ? existing
+      : generateRandomToken(24)
+
+  setCsrfCookie(res, csrfToken)
+
+  res.status(200).json({
+    success: true,
+    csrfToken,
   })
 }
 
@@ -319,42 +334,33 @@ export async function staffLogin(req: Request, res: Response, next: NextFunction
     })
 
     if (!user) {
-      if (env.APP_ENV === 'development') {
-        console.warn(`[DEV AUTH] Staff login failed: no user found for email "${email}"`)
-      }
+      console.warn(`[AUTH] Staff login failed: account not found (email=${email})`)
       throw new AppError('Invalid email or password', 401)
     }
 
     if (!user.passwordHash) {
-      if (env.APP_ENV === 'development') {
-        console.warn(`[DEV AUTH] Staff login failed: user "${email}" has no password hash configured`)
-      }
+      console.warn(`[AUTH] Staff login failed: no password hash configured (userId=${user.id})`)
       throw new AppError('Invalid email or password', 401)
     }
 
     if (user.role !== Role.SUPER_ADMIN && user.role !== Role.ADVISOR) {
-      if (env.APP_ENV === 'development') {
-        console.warn(`[DEV AUTH] Staff login rejected: user "${email}" has role ${user.role}`)
-      }
+      console.warn(`[AUTH] Staff login rejected: non-staff role=${user.role} (userId=${user.id})`)
       throw new AppError('Forbidden: staff access required', 403)
     }
 
     if (!user.isActive) {
-      if (env.APP_ENV === 'development') {
-        console.warn(`[DEV AUTH] Staff login rejected: account "${email}" is inactive`)
-      }
+      console.warn(`[AUTH] Staff login rejected: inactive account (userId=${user.id}, role=${user.role})`)
       throw new AppError('Account is inactive. Please contact an administrator.', 403)
     }
 
     const passwordValid = await bcrypt.compare(parsed.password, user.passwordHash)
     if (!passwordValid) {
-      if (env.APP_ENV === 'development') {
-        console.warn(`[DEV AUTH] Staff login failed: password mismatch for "${email}"`)
-      }
+      console.warn(`[AUTH] Staff login failed: invalid password (userId=${user.id}, role=${user.role})`)
       throw new AppError('Invalid email or password', 401)
     }
 
     const csrfToken = await issueSession(res, req, user.id, user.role)
+    console.info(`[AUTH] Staff login succeeded: userId=${user.id}, role=${user.role}`)
 
     await prisma.auditLog.create({
       data: {
@@ -382,6 +388,7 @@ export async function refreshSession(req: Request, res: Response, next: NextFunc
   try {
     const rawRefreshToken = req.cookies?.[COOKIE_NAMES.refreshToken] as string | undefined
     if (!rawRefreshToken) {
+      console.warn('[AUTH] /auth/refresh failed (401): refresh cookie missing')
       throw new AppError('Refresh token is missing', 401)
     }
 
@@ -400,6 +407,7 @@ export async function refreshSession(req: Request, res: Response, next: NextFunc
 
     if (!storedToken) {
       clearAuthCookies(res)
+      console.warn('[AUTH] /auth/refresh failed (401): refresh token not found')
       throw new AppError('Invalid refresh token', 401)
     }
 
@@ -410,6 +418,7 @@ export async function refreshSession(req: Request, res: Response, next: NextFunc
         data: { revokedAt: new Date() },
       })
       clearAuthCookies(res)
+      console.warn(`[AUTH] /auth/refresh failed (401): token reuse detected (userId=${storedToken.userId})`)
       throw new AppError('Refresh token reuse detected. Please log in again.', 401)
     }
 
@@ -419,6 +428,9 @@ export async function refreshSession(req: Request, res: Response, next: NextFunc
         data: { revokedAt: new Date() },
       })
       clearAuthCookies(res)
+      console.warn(
+        `[AUTH] /auth/refresh failed (401): expired or inactive user (userId=${storedToken.userId}, isActive=${storedToken.user.isActive})`,
+      )
       throw new AppError('Refresh token expired or account inactive', 401)
     }
 
@@ -451,6 +463,7 @@ export async function refreshSession(req: Request, res: Response, next: NextFunc
     ])
 
     setAuthCookies(res, newAccessToken, newRawRefreshToken, newCsrfToken)
+    console.info(`[AUTH] /auth/refresh succeeded (200): userId=${storedToken.user.id}, role=${storedToken.user.role}`)
 
     res.status(200).json({
       success: true,
@@ -488,8 +501,11 @@ export async function logout(req: Request, res: Response, next: NextFunction) {
 export async function getMe(req: Request, res: Response, next: NextFunction) {
   try {
     if (!req.user) {
+      console.warn('[AUTH] /auth/me failed (401): unauthenticated request')
       throw new AppError('Authentication required', 401)
     }
+
+    console.info(`[AUTH] /auth/me succeeded (200): userId=${req.user.id}, role=${req.user.role}`)
 
     res.status(200).json({
       success: true,

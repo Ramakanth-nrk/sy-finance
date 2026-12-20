@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
-import { ArrowLeft, CheckCircle2, Loader2 } from 'lucide-react'
+import { ArrowLeft, CheckCircle2 } from 'lucide-react'
+import BrandLoader from '@/components/ui/BrandLoader'
 import {
   AdminServiceOption,
   ApiClientError,
@@ -50,9 +51,8 @@ export default function AdminAdvisorDetailPage() {
 
   if (loading) {
     return (
-      <div className="fintech-card p-12 flex items-center justify-center gap-3 text-sm font-medium text-slate-600">
-        <Loader2 className="h-5 w-5 animate-spin text-[#00A878]" />
-        Loading advisor details...
+      <div className="fintech-card p-6">
+        <BrandLoader variant="section" message="Loading advisor details..." />
       </div>
     )
   }

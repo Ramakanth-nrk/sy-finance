@@ -6,11 +6,11 @@ import { FormEvent, useCallback, useEffect, useState } from 'react'
 import {
   ArrowLeft,
   CheckCircle2,
-  Loader2,
   MessageSquarePlus,
   ShieldCheck,
   UserCheck,
 } from 'lucide-react'
+import BrandLoader from '@/components/ui/BrandLoader'
 import {
   addAdminCreditHealthNote,
   ApiClientError,
@@ -150,9 +150,8 @@ export default function AdminCreditHealthDetailPage() {
 
   if (loading) {
     return (
-      <div className="fintech-card p-12 flex items-center justify-center gap-3 text-sm text-slate-600">
-        <Loader2 className="h-5 w-5 animate-spin text-[#00A878]" />
-        Loading Credit Health request...
+      <div className="fintech-card p-6">
+        <BrandLoader variant="section" message="Loading Credit Health request..." />
       </div>
     )
   }

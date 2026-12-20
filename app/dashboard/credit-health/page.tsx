@@ -7,11 +7,11 @@ import {
   CheckCircle2,
   ExternalLink,
   Gauge,
-  Loader2,
   ShieldCheck,
   Sparkles,
   X,
 } from 'lucide-react'
+import BrandLoader from '@/components/ui/BrandLoader'
 import {
   ApiClientError,
   createCustomerCreditHealthRequest,
@@ -202,9 +202,8 @@ export default function CustomerCreditHealthPage() {
         </div>
 
         {loading ? (
-          <div className="fintech-card p-10 flex items-center justify-center gap-2 text-sm text-[#64748B]">
-            <Loader2 className="h-5 w-5 animate-spin text-[#00A878]" />
-            Loading Credit Health services...
+          <div className="fintech-card p-4">
+            <BrandLoader variant="section" message="Loading Credit Health services..." />
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -391,8 +390,11 @@ export default function CustomerCreditHealthPage() {
                 disabled={submitting}
                 className="fintech-btn-primary inline-flex items-center gap-2 px-6 min-h-[46px] rounded-xl text-sm cursor-pointer disabled:opacity-60"
               >
-                {submitting && <Loader2 size={16} className="animate-spin" />}
-                Submit Request
+                {submitting ? (
+                  <BrandLoader variant="inline" inverted message="Submitting..." />
+                ) : (
+                  'Submit Request'
+                )}
               </button>
             </div>
           </form>
@@ -466,9 +468,8 @@ export default function CustomerCreditHealthPage() {
         </h2>
 
         {loading ? (
-          <div className="fintech-card p-10 flex items-center justify-center gap-2 text-sm text-[#64748B]">
-            <Loader2 className="h-4 w-4 animate-spin text-[#00A878]" />
-            Loading your requests...
+          <div className="fintech-card p-4">
+            <BrandLoader variant="section" message="Loading your requests..." />
           </div>
         ) : requests.length === 0 ? (
           <div className="fintech-card p-10 text-center text-sm text-[#64748B]">

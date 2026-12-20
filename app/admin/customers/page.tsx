@@ -1,7 +1,8 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { Loader2, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
+import BrandLoader from '@/components/ui/BrandLoader'
 import { AdminCustomerRow, getAdminCustomers, PaginationMeta } from '@/lib/api'
 import CustomerTable from '@/components/admin/CustomerTable'
 import CustomSelect from '@/components/ui/CustomSelect'
@@ -90,9 +91,8 @@ export default function AdminCustomersPage() {
       </div>
 
       {loading ? (
-        <div className="fintech-card p-12 flex items-center justify-center gap-3 text-sm font-medium text-slate-600">
-          <Loader2 className="h-5 w-5 animate-spin text-[#00A878]" />
-          Loading customers...
+        <div className="fintech-card p-6">
+          <BrandLoader variant="section" message="Loading customers..." />
         </div>
       ) : (
         <CustomerTable customers={customers} />

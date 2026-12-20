@@ -2,7 +2,8 @@
 
 import { useSearchParams } from 'next/navigation'
 import { Suspense, useCallback, useEffect, useState } from 'react'
-import { ChevronDown, Loader2, Search, SlidersHorizontal, X } from 'lucide-react'
+import { ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react'
+import BrandLoader from '@/components/ui/BrandLoader'
 import {
   ApplicationStatus,
   getAdminApplications,
@@ -267,9 +268,8 @@ function ApplicationsManager() {
       </div>
 
       {loading ? (
-        <div className="fintech-card p-12 flex items-center justify-center gap-3 text-sm font-medium text-slate-600">
-          <Loader2 className="h-5 w-5 animate-spin text-[#00A878]" />
-          Loading applications...
+        <div className="fintech-card p-6">
+          <BrandLoader variant="section" message="Loading applications..." />
         </div>
       ) : (
         <ApplicationTable applications={applications} />
@@ -308,9 +308,8 @@ export default function AdminApplicationsPage() {
   return (
     <Suspense
       fallback={
-        <div className="fintech-card p-12 flex items-center justify-center gap-3 text-sm font-medium text-slate-600">
-          <Loader2 className="h-5 w-5 animate-spin text-[#00A878]" />
-          Loading applications...
+        <div className="fintech-card p-6">
+          <BrandLoader variant="section" message="Loading applications..." />
         </div>
       }
     >

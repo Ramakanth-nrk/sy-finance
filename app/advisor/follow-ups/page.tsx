@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
-import { CalendarClock, Loader2 } from 'lucide-react'
+import { CalendarClock } from 'lucide-react'
+import BrandLoader from '@/components/ui/BrandLoader'
 import {
   getAdvisorFollowUpsFiltered,
   StaffFollowUpRow,
@@ -71,9 +72,8 @@ export default function AdvisorFollowUpsPage() {
       </div>
 
       {loading ? (
-        <div className="fintech-card p-12 flex items-center justify-center gap-3 text-sm font-medium text-slate-600">
-          <Loader2 className="h-5 w-5 animate-spin text-[#00A878]" />
-          Loading follow-ups...
+        <div className="fintech-card p-6">
+          <BrandLoader variant="section" message="Loading follow-ups..." />
         </div>
       ) : followUps.length === 0 ? (
         <div className="fintech-card p-12 text-center text-sm font-medium text-slate-600">

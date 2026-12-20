@@ -1,6 +1,7 @@
 import { Suspense } from 'react'
 import { ClipboardList, Headset } from 'lucide-react'
 import CustomerAuthForm from '@/components/customer/CustomerAuthForm'
+import BrandLoader from '@/components/ui/BrandLoader'
 
 export const metadata = {
   title: 'Customer Registration',
@@ -52,8 +53,8 @@ export default function CustomerRegisterPage() {
 
         <Suspense
           fallback={
-            <div className="bg-white border border-[#E2E8F0] rounded-[20px] p-8 text-sm text-[#475569] shadow-sm">
-              Loading...
+            <div className="bg-white border border-[#E2E8F0] rounded-[20px] p-8 shadow-sm">
+              <BrandLoader variant="section" message="Loading registration..." />
             </div>
           }
         >

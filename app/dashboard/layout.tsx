@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Loader2 } from 'lucide-react'
 import {
   AuthUser,
   getCustomerNotifications,
@@ -10,6 +9,7 @@ import {
   logoutUser,
   refreshSession,
 } from '@/lib/api'
+import BrandLoader from '@/components/ui/BrandLoader'
 import CustomerHeader from '@/components/customer/CustomerHeader'
 import CustomerMobileNav from '@/components/customer/CustomerMobileNav'
 import CustomerSidebar from '@/components/customer/CustomerSidebar'
@@ -68,14 +68,7 @@ export default function CustomerDashboardLayout({
   }
 
   if (loading || !user) {
-    return (
-      <div className="min-h-screen portal-fintech-bg portal-font-inter flex items-center justify-center">
-        <div className="fintech-card px-6 py-4 flex items-center gap-3 text-sm font-medium text-[#172F55]">
-          <Loader2 className="h-5 w-5 animate-spin text-[#00A878]" />
-          <span>Loading your portal...</span>
-        </div>
-      </div>
-    )
+    return <BrandLoader variant="fullscreen" message="Preparing your dashboard..." />
   }
 
   return (

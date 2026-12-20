@@ -2,18 +2,18 @@
 
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { FormEvent, Suspense, useState } from 'react'
+import { FormEvent, Suspense, useEffect, useState } from 'react'
 import {
   ArrowRight,
   ClipboardCheck,
   Eye,
   EyeOff,
-  Loader2,
   Lock,
   Mail,
   ShieldCheck,
 } from 'lucide-react'
-import { ApiClientError, staffLogin } from '@/lib/api'
+import { ApiClientError, getMe, initCsrfToken, staffLogin } from '@/lib/api'
+import BrandLoader from '@/components/ui/BrandLoader'
 
 function StaffLoginForm() {
   const router = useRouter()
@@ -26,6 +26,10 @@ function StaffLoginForm() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
+  useEffect(() => {
+    void initCsrfToken(true)
+  }, [])
+
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     setError('')
@@ -37,19 +41,43 @@ function StaffLoginForm() {
 
     setLoading(true)
     try {
+      await initCsrfToken()
       const res = await staffLogin({ email: email.trim(), password })
-      if (res.user.role === 'SUPER_ADMIN') {
+      console.info(`[STAFF LOGIN] Login succeeded: role=${res.user.role}`)
+
+      let verifiedUser = res.user
+      try {
+        const meRes = await getMe()
+        verifiedUser = meRes.user
+        console.info(`[STAFF LOGIN] /auth/me verified: status=200, role=${verifiedUser.role}`)
+      } catch (meErr) {
+        const status = meErr instanceof ApiClientError ? meErr.status : 'unknown'
+        console.warn(`[STAFF LOGIN] /auth/me verification failed after login: status=${status}`)
+        setError(
+          'Sign-in succeeded, but your session cookie could not be verified. Please ensure cookies are enabled for this site (third-party cookies may be blocked in Incognito or strict privacy mode) and try again.',
+        )
+        return
+      }
+
+      if (verifiedUser.role === 'SUPER_ADMIN') {
         const target = nextPath && nextPath.startsWith('/admin') ? nextPath : '/admin'
+        console.info(`[STAFF LOGIN] Redirecting role=SUPER_ADMIN to ${target}`)
         router.replace(target)
-      } else if (res.user.role === 'ADVISOR') {
+      } else if (verifiedUser.role === 'ADVISOR') {
         const target = nextPath && nextPath.startsWith('/advisor') ? nextPath : '/advisor'
+        console.info(`[STAFF LOGIN] Redirecting role=ADVISOR to ${target}`)
         router.replace(target)
+      } else if (verifiedUser.role === 'CUSTOMER') {
+        console.info('[STAFF LOGIN] Redirecting role=CUSTOMER to /dashboard')
+        router.replace('/dashboard')
       } else {
         setError('Staff portal access is restricted to Super Admin and Advisor accounts.')
         return
       }
       router.refresh()
     } catch (err) {
+      const status = err instanceof ApiClientError ? err.status : 'unknown'
+      console.warn(`[STAFF LOGIN] Login failed: status=${status}`)
       if (err instanceof ApiClientError) {
         setError(err.message)
       } else {
@@ -138,10 +166,7 @@ function StaffLoginForm() {
           className="btn-brand-gradient w-full h-12 rounded-xl text-[15px] inline-flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
         >
           {loading ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Signing in...
-            </>
+            <BrandLoader variant="inline" inverted message="Signing in..." />
           ) : (
             <>
               Sign In to Staff Portal <ArrowRight className="h-4 w-4" />
@@ -211,8 +236,8 @@ export default function StaffLoginPage() {
 
         <Suspense
           fallback={
-            <div className="bg-white border border-[#E2E8F0] rounded-[20px] p-8 text-sm text-[#475569] shadow-sm">
-              Loading...
+            <div className="bg-white border border-[#E2E8F0] rounded-[20px] p-8 shadow-sm">
+              <BrandLoader variant="section" message="Loading staff sign-in..." />
             </div>
           }
         >

@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
-import { Loader2, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
+import BrandLoader from '@/components/ui/BrandLoader'
 import {
   CreditHealthStatus,
   getAdvisorCreditHealthRequests,
@@ -95,9 +96,8 @@ export default function AdvisorCreditHealthPage() {
       </div>
 
       {loading ? (
-        <div className="fintech-card p-12 flex items-center justify-center gap-3 text-sm font-medium text-slate-600">
-          <Loader2 className="h-5 w-5 animate-spin text-[#00A878]" />
-          Loading assigned Credit Health requests...
+        <div className="fintech-card p-6">
+          <BrandLoader variant="section" message="Loading assigned Credit Health requests..." />
         </div>
       ) : requests.length === 0 ? (
         <div className="fintech-card p-12 text-center text-sm font-medium text-slate-600">

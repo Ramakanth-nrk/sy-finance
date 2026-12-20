@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Loader2 } from 'lucide-react'
-import { AuthUser, getMe, logoutUser, refreshSession } from '@/lib/api'
+import { ApiClientError, AuthUser, getMe, logoutUser, refreshSession } from '@/lib/api'
+import BrandLoader from '@/components/ui/BrandLoader'
 import AdminHeader from '@/components/admin/AdminHeader'
 import { AdminPortalContext } from '@/components/admin/AdminPortalContext'
 import AdminSidebar from '@/components/admin/AdminSidebar'
@@ -20,19 +20,27 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       let meRes: { success: boolean; user: AuthUser }
       try {
         meRes = await getMe()
-      } catch {
+        console.info(`[ADMIN LAYOUT] /auth/me status=200, role=${meRes.user.role}`)
+      } catch (meErr) {
+        const status = meErr instanceof ApiClientError ? meErr.status : 'network'
+        console.warn(`[ADMIN LAYOUT] /auth/me failed (status=${status}), attempting refresh`)
         await refreshSession()
         meRes = await getMe()
+        console.info(`[ADMIN LAYOUT] /auth/me after refresh status=200, role=${meRes.user.role}`)
       }
 
       if (meRes.user.role !== 'SUPER_ADMIN') {
-        router.replace(meRes.user.role === 'ADVISOR' ? '/advisor' : '/dashboard')
+        const target = meRes.user.role === 'ADVISOR' ? '/advisor' : '/dashboard'
+        console.info(`[ADMIN LAYOUT] Redirecting role=${meRes.user.role} to ${target}`)
+        router.replace(target)
         return
       }
 
       setUser(meRes.user)
-    } catch {
-      router.replace('/staff/login')
+    } catch (err) {
+      const status = err instanceof ApiClientError ? err.status : 'network'
+      console.warn(`[ADMIN LAYOUT] Session verification failed (status=${status}), redirecting to /staff/login`)
+      router.replace('/staff/login?next=/admin')
     } finally {
       setLoading(false)
     }
@@ -52,14 +60,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }
 
   if (loading || !user) {
-    return (
-      <div className="min-h-screen portal-fintech-bg flex items-center justify-center p-4">
-        <div className="fintech-card px-7 py-5 flex items-center gap-3.5 text-base font-semibold text-[#14243A]">
-          <Loader2 className="h-5 w-5 animate-spin text-[#00A878]" />
-          <span>Loading admin console...</span>
-        </div>
-      </div>
-    )
+    return <BrandLoader variant="fullscreen" message="Preparing admin console..." />
   }
 
   return (

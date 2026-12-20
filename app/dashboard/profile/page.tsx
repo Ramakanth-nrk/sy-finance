@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Loader2 } from 'lucide-react'
+import BrandLoader from '@/components/ui/BrandLoader'
 import { AuthUser, getCustomerProfile } from '@/lib/api'
 import { useCustomerPortal } from '@/components/customer/CustomerPortalContext'
 import CustomerProfileForm from '@/components/customer/CustomerProfileForm'
@@ -59,9 +59,8 @@ export default function CustomerProfilePage() {
       )}
 
       {loading || !profile ? (
-        <div className="fintech-card p-10 flex items-center justify-center gap-2 text-xs text-[#64748B]">
-          <Loader2 className="h-4 w-4 animate-spin text-[#00A878]" />
-          Loading profile...
+        <div className="fintech-card p-4">
+          <BrandLoader variant="section" message="Loading profile..." />
         </div>
       ) : (
         <CustomerProfileForm profile={profile} onProfileUpdated={handleUpdated} />

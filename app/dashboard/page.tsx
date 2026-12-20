@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
-import { ArrowRight, ArrowUpRight, FileText, Loader2 } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, FileText } from 'lucide-react'
+import BrandLoader from '@/components/ui/BrandLoader'
 import {
   CustomerApplicationSummary,
   getCustomerDashboard,
@@ -109,9 +110,8 @@ export default function CustomerDashboardPage() {
         </div>
 
         {loading ? (
-          <div className="fintech-card p-8 flex items-center justify-center gap-2 text-xs text-[#64748B]">
-            <Loader2 className="h-4 w-4 animate-spin text-[#00A878]" />
-            Loading recent enquiries...
+          <div className="fintech-card p-4">
+            <BrandLoader variant="section" message="Loading recent enquiries..." />
           </div>
         ) : recentApplications.length === 0 ? (
           <div className="fintech-card p-8 sm:p-10 text-center">

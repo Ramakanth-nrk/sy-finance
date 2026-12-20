@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import {
+  getCsrfToken,
   getMe,
   getStagingTestOtp,
   logout,
@@ -16,6 +17,7 @@ import {
 
 const authRouter = Router()
 
+authRouter.get('/csrf', getCsrfToken)
 authRouter.post('/customer/otp/request', otpRequestRateLimiter, requestCustomerOtp)
 authRouter.post('/customer/otp/verify', authAttemptRateLimiter, verifyCustomerOtp)
 authRouter.post('/staff/login', authAttemptRateLimiter, staffLogin)

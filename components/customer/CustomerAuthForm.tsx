@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { FormEvent, useEffect, useState } from 'react'
-import { ArrowRight, Check, CheckCircle2, Copy, KeyRound, Loader2, Phone, ShieldCheck } from 'lucide-react'
+import { ArrowRight, Check, CheckCircle2, Copy, KeyRound, Phone, ShieldCheck } from 'lucide-react'
+import BrandLoader from '@/components/ui/BrandLoader'
 import { ApiClientError, requestCustomerOtp, verifyCustomerOtp } from '@/lib/api'
 
 interface CustomerAuthFormProps {
@@ -257,10 +258,7 @@ export default function CustomerAuthForm({ mode }: CustomerAuthFormProps) {
             className="btn-brand-gradient w-full h-12 rounded-xl text-[15px] inline-flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
           >
             {loading ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Sending OTP...
-              </>
+              <BrandLoader variant="inline" inverted message="Sending OTP..." />
             ) : (
               <>
                 Send Verification OTP <ArrowRight className="h-4 w-4" />
@@ -342,10 +340,7 @@ export default function CustomerAuthForm({ mode }: CustomerAuthFormProps) {
             className="btn-brand-gradient w-full h-12 rounded-xl text-[15px] inline-flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
           >
             {loading ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Verifying...
-              </>
+              <BrandLoader variant="inline" inverted message="Verifying..." />
             ) : (
               <>
                 Verify &amp; Continue <ArrowRight className="h-4 w-4" />
